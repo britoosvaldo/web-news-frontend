@@ -1,0 +1,72 @@
+.main {
+  margin: auto;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  padding: 80px 0 40px 0;
+}
+
+.main_title {
+  display: flex;
+  justify-content: space-around;
+  font-size: 60px;
+  width: 702px;
+  height: 128px;
+  margin: 0;
+  padding-left: 80px;
+  font-family: "Roboto Slab";
+  font-weight: 400;
+}
+
+.main_subtitle {
+  font-size: 18px;
+  width: 608px;
+  height: 48px;
+  display: flex;
+  margin: 32px 0 0 0;
+  font-family: "Roboto";
+  font-weight: 400;
+}
+
+@media screen and (max-width: 1024px) {
+  .main {
+    padding: 40px 0 10px 0;
+  }
+
+  .main_title {
+    width: 425px;
+    height: 80px;
+    padding-left: 0;
+    font-size: 36px;
+  }
+
+  .main_subtitle {
+    width: 452px;
+    height: 48px;
+    margin: 20px 0 0 35px;
+    font-size: 18px;
+  }
+}
+
+@media screen and (max-width: 720px) {
+  .main {
+    margin: auto;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    padding: 40px 0 40px 0;
+  }
+
+  .main_title {
+    font-size: 36px;
+    width: 285px;
+    height: 120px;
+    padding-left: 19px;
+  }
+
+  .main_subtitle {
+    width: 288px;
+    height: 72px;
+    margin: 20px 0 0 16px;
+  }
+}

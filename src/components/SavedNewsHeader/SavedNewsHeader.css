@@ -1,0 +1,45 @@
+.saved__header {
+  width: 100%;
+}
+
+.saved__breadcrumb {
+  font-family: "Roboto";
+  font-size: 18px;
+  padding-left: 104px;
+  color: #1a1b2280;
+}
+
+.saved__saudation {
+  width: 530px;
+  height: 92px;
+  font-family: "Roboto Slab";
+  font-size: 40px;
+  padding-left: 104px;
+  color: #1a1b22;
+}
+
+.saved__keywords {
+  font-family: "Roboto";
+  font-size: 18px;
+  padding-left: 104px;
+  color: #1a1b22;
+}
+
+@media screen and (max-width: 1024px) {
+  .saved__breadcrumb {
+    font-size: 14px;
+    padding-left: 40px;
+  }
+
+  .saved__saudation {
+    width: 336px;
+    height: 68px;
+    font-size: 30px;
+    padding-left: 40px;
+  }
+
+  .saved__keywords {
+    font-size: 18px;
+    padding-left: 40px;
+  }
+}

@@ -1,0 +1,104 @@
+.about {
+  max-width: 1232px;
+  margin: 80px auto;
+  padding: 0 16px;
+  position: relative;
+  z-index: 0;
+  line-height: 1.6;
+  display: grid;
+  justify-content: center;
+  grid-template-columns: 500px 600px;
+  grid-template-rows: 46px auto;
+  column-gap: 20px;
+  row-gap: 60px;
+  grid-template-areas:
+    "photo title"
+    "photo description";
+}
+
+.about__photo {
+  grid-area: photo;
+  width: 464px;
+  height: 464px;
+  object-fit: cover;
+  border-radius: 1000px;
+}
+
+.about__title {
+  grid-area: title;
+  padding-top: 15px;
+  font-size: 40px;
+  font-family: "Roboto Slab";
+  font-weight: 400;
+  margin: 0;
+}
+
+.about__description {
+  grid-area: description;
+  font-family: "Roboto";
+  font-weight: 400;
+  font-size: 18px;
+  margin: 0;
+}
+
+@media screen and (max-width: 1024px) {
+  .about {
+    max-width: 960px;
+    margin: 60px auto;
+    padding: 0 16px;
+    grid-template-columns: 232px 424px;
+    grid-template-rows: 46px auto;
+    column-gap: 30px;
+    row-gap: 10px;
+  }
+
+  .about__photo {
+    width: 232px;
+    height: 232px;
+    margin: 0;
+  }
+
+  .about__title {
+    padding-top: 0;
+    font-size: 30px;
+  }
+
+  .about__description {
+    font-size: 16px;
+  }
+}
+
+@media screen and (max-width: 720px) {
+  .about {
+    max-width: 100%;
+    margin: 40px auto 0;
+    padding: 0 16px;
+
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+    row-gap: 16px;
+    grid-template-areas:
+      "photo"
+      "title"
+      "description";
+  }
+
+  .about__photo {
+    width: 272px;
+    height: 272px;
+    margin: 25px auto 0;
+  }
+
+  .about__title {
+    font-size: 30px;
+    margin: 0 16px;
+    padding-top: 0;
+    text-align: left;
+  }
+
+  .about__description {
+    width: auto;
+    margin: 0 16px 35px;
+    font-size: 18px;
+  }
+}
