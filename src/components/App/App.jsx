@@ -1,5 +1,4 @@
-// src/components/App/App.jsx
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import "./App.css";
 import Header from "../Header/Header";
@@ -13,143 +12,71 @@ import SuccessModal from "../ModalWithform/Success/Success";
 import Navigation from "../Navigation/Navigation";
 import SavedNews from "../SavedNews/SavedNews";
 import Preloader from "../Preloader/Preloader";
-import { searchArticles } from "../../utils/newsApi";
 
-const USERS_KEY = "nx_users";
-const SESSION_KEY = "nx_session";
-const SAVED_KEY = "nx_saved";
-
-const read = (key, defaultValue) => {
-  try {
-    return JSON.parse(localStorage.getItem(key)) ?? defaultValue;
-  } catch {
-    return defaultValue;
-  }
-};
-const write = (key, value) => localStorage.setItem(key, JSON.stringify(value));
-
-const getSavedKey = (email) => `${SAVED_KEY}:${email || "guest"}`;
+import { useAuth } from "../../hooks/useAuth";
+import { useSearch } from "../../hooks/useSearch";
+import { useSavedArticles } from "../../hooks/useSavedArticles";
 
 export default function App() {
   const [isLoginOpen, setIsLoginOpen] = useState(false);
   const [isRegisterOpen, setIsRegisterOpen] = useState(false);
   const [isSuccessOpen, setIsSuccessOpen] = useState(false);
 
-  const [session, setSession] = useState(read(SESSION_KEY, null));
-  const [saved, setSaved] = useState([]);
-  const isLoggedIn = !!session;
+  const { session, isLoggedIn, register, login, logout } = useAuth();
+  const {
+    query,
+    articles,
+    hasMore,
+    loading,
+    searched,
+    handleSearch,
+    handleLoadMore,
+  } = useSearch({ pageSize: 3 });
 
-  const [query, setQuery] = useState("");
-  const [page, setPage] = useState(1);
-  const [articles, setArticles] = useState([]);
-  const [hasMore, setHasMore] = useState(false);
-
-  const [loading, setLoading] = useState(false);
-  const [searched, setSearched] = useState(false);
+  const { saved, removeArticle, toggleSave } = useSavedArticles(session);
 
   const location = useLocation();
   const isHome = location.pathname === "/";
   const isSavedPage = location.pathname === "/saved-news";
 
-  useEffect(() => {
-    const email = session?.email || null;
-    const userSaved = read(getSavedKey(email), []);
-    setSaved(userSaved);
-  }, [session?.email]);
-
-  async function doSearch(term, nextPage = 1) {
-    setLoading(true);
-    try {
-      const { items, hasMore: more } = await searchArticles({
-        q: term,
-        page: nextPage,
-        pageSize: 3,
-      });
-
-      setArticles(nextPage === 1 ? items : (prev) => [...prev, ...items]);
-      setHasMore(more);
-      setPage(nextPage);
-      setSearched(true);
-    } finally {
-      setLoading(false);
-    }
+  function handleLogout() {
+    logout();
   }
 
-  async function handleSearch(term) {
-    const trimmedTerm = term.trim();
-    if (!trimmedTerm) return;
+  async function handleRegisterSubmit(data) {
+    const result = await register(data);
 
-    setQuery(trimmedTerm);
-    setArticles([]);
-    setHasMore(false);
-    setPage(1);
-
-    await doSearch(trimmedTerm, 1);
-  }
-
-  async function handleLoadMore() {
-    await doSearch(query, page + 1);
-  }
-
-  function saveArticle(article) {
-    const email = session?.email || null;
-    if (saved.some((a) => a.id === article.id)) return;
-    const next = [{ ...article, isSaved: true, keyword: query }, ...saved];
-    setSaved(next);
-    write(getSavedKey(email), next);
-  }
-  function removeArticle(article) {
-    const email = session?.email || null;
-    const next = saved.filter((a) => a.id !== article.id);
-    setSaved(next);
-    write(getSavedKey(email), next);
-  }
-  function handleToggleSave(article) {
-    (saved.some((a) => a.id === article.id) ? removeArticle : saveArticle)(
-      article
-    );
-  }
-
-  async function handleRegisterSubmit({ name, email, password }) {
-    const users = read(USERS_KEY, []);
-    if (users.some((u) => u.email === email)) {
-      alert("Este e-mail já está cadastrado.");
+    if (!result.ok) {
+      if (result.error === "EMAIL_EXISTS") {
+        alert("Este e-mail já está cadastrado.");
+      } else {
+        alert("Erro ao cadastrar. Tente novamente.");
+      }
       return;
     }
-    const nextUsers = [...users, { name, email, password }];
-    write(USERS_KEY, nextUsers);
+
     setIsRegisterOpen(false);
     setIsSuccessOpen(true);
   }
 
-  async function handleLoginSubmit({ email, password }) {
-    const users = read(USERS_KEY, []);
-    const user = users.find(
-      (u) => u.email === email && u.password === password
-    );
+  async function handleLoginSubmit(data) {
+    const result = await login(data);
 
-    if (!user) {
-      alert("E-mail ou senha inválidos.");
+    if (!result.ok) {
+      if (result.error === "INVALID_CREDENTIALS") {
+        alert("E-mail ou senha inválidos.");
+      } else {
+        alert("Erro ao entrar. Tente novamente.");
+      }
       return;
     }
 
-    const nextSession = { name: user.name, email: user.email };
-    setSession(nextSession);
-    write(SESSION_KEY, nextSession);
-
-    const userSaved = read(getSavedKey(user.email), []);
-    setSaved(userSaved);
+    setIsLoginOpen(false);
   }
 
   function handleGoToLoginFromSuccess() {
     setIsSuccessOpen(false);
     setIsLoginOpen(true);
-  }
-
-  function handleLogout() {
-    setSession(null);
-    localStorage.removeItem(SESSION_KEY);
-    setSaved([]);
   }
 
   return (
@@ -200,7 +127,7 @@ export default function App() {
           {!loading && articles.length > 0 && (
             <Navigation
               articles={articles}
-              onToggleSave={handleToggleSave}
+              onToggleSave={(article) => toggleSave(article, query)}
               savedIds={new Set(saved.map((a) => a.id))}
               isLoggedIn={isLoggedIn}
               hasMore={hasMore}
@@ -216,16 +143,14 @@ export default function App() {
       {isLoginOpen && (
         <LoginModal
           onClose={() => setIsLoginOpen(false)}
-          onSubmit={async (data) => {
-            await handleLoginSubmit(data);
-            setIsLoginOpen(false);
-          }}
+          onSubmit={handleLoginSubmit}
           onSwitchToRegister={() => {
             setIsLoginOpen(false);
             setIsRegisterOpen(true);
           }}
         />
       )}
+
       {isRegisterOpen && (
         <RegisterModal
           onClose={() => setIsRegisterOpen(false)}
@@ -236,6 +161,7 @@ export default function App() {
           }}
         />
       )}
+
       {isSuccessOpen && (
         <SuccessModal
           onClose={() => setIsSuccessOpen(false)}
